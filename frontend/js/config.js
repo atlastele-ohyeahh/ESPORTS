@@ -1,3 +1,9 @@
-// Public Firebase web config (safe to commit) + your Railway URL
-export const FIREBASE={apiKey:"",authDomain:"",projectId:"",appId:""};
-export const API_URL="https://YOUR-APP.up.railway.app";
+
+export const FIREBASE = {
+  apiKey: "AIzaSyDe6Iz3oOTulX8HGgb0Q2FrzwYzmQQ1aRY",
+  authDomain: "void-df963.firebaseapp.com",
+  projectId: "void-df963",
+  appId: "1:755261973575:web:f4d9204e94b964eb1a7d62"
+};
+
+export const API_URL = "https://YOUR-APP.up.railway.app";
