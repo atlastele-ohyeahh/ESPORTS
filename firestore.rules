@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // All writes go through the Express backend (Admin SDK bypasses rules).
+    match /{document=**} { allow read, write: if false; }
+    match /users/{u}            { allow read: if request.auth != null && request.auth.token.email_verified == true; allow write: if false; }
+    match /matchResults/{id}    { allow read: if request.auth != null; allow write: if false; }
+    match /announcements/{id}   { allow read: if request.auth != null; allow write: if false; }
+    match /friendships/{id}     { allow read: if request.auth != null && request.auth.uid in resource.data.users; allow write: if false; }
+    match /friendRequests/{id}  { allow read: if request.auth != null && request.auth.uid in [resource.data.from, resource.data.to]; allow write: if false; }
+    match /duels/{id}           { allow read: if request.auth != null && request.auth.uid in resource.data.players; allow write: if false; }
+    match /notifications/{id}   { allow read: if request.auth != null && resource.data.uid in [request.auth.uid, '*']; allow write: if false; }
+    // Match rooms: public match info for signed-in users; room state, chat and proofs only for APPROVED registrants or admins.
+    // Credentials are never stored in readable docs unless published; the real values sit in matches/{id}/secret (no client access).
+    match /matches/{m} {
+      allow read: if request.auth != null; allow write: if false;
+      function approved() { return request.auth != null && request.auth.token.email_verified == true && (request.auth.token.admin == true ||
+        (exists(/databases/$(db)/documents/matches/$(m)/registrations/$(request.auth.uid)) &&
+         get(/databases/$(db)/documents/matches/$(m)/registrations/$(request.auth.uid)).data.status == 'approved')); }
+      match /room/{d}   { allow read: if approved(); allow write: if false; }
+      match /chat/{c}   { allow read: if approved(); allow write: if false; }
+      match /proofs/{p} { allow read: if approved(); allow write: if false; }
+      match /registrations/{u} { allow read: if request.auth != null && (request.auth.uid == u || request.auth.token.admin == true); allow write: if false; }
+    }
+    // usernames, gameUids, adminLogs, reports: no client access
+  }
+}
